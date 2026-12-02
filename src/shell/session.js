@@ -17,9 +17,21 @@ export async function startMonitoredSession(config) {
   }
 
   const isWin = os.platform() === 'win32';
-  const defaultShell = isWin
-    ? (process.env.COMSPEC || 'powershell.exe')
-    : (process.env.SHELL || '/bin/bash');
+  let defaultShell = 'powershell.exe';
+  let shellArgs = ['-NoLogo'];
+
+  if (isWin) {
+    if (process.env.PSModulePath) {
+      defaultShell = 'powershell.exe';
+      shellArgs = ['-NoLogo'];
+    } else {
+      defaultShell = process.env.COMSPEC || 'cmd.exe';
+      shellArgs = [];
+    }
+  } else {
+    defaultShell = process.env.SHELL || '/bin/bash';
+    shellArgs = [];
+  }
 
   console.log(`${colors.cyan}👻 [Ghost in the Machine] Monitored terminal active.${colors.reset}`);
   console.log(`${colors.gray}Zero-Code Autopsy & Ponytail rules enabled. Type 'exit' to quit.${colors.reset}\n`);
@@ -52,6 +64,8 @@ export async function startMonitoredSession(config) {
       console.error(`\n👻 [Ghost Error] Failed to generate autopsy: ${err.message}\n`);
     } finally {
       isAnalyzing = false;
+      // Clear buffer after autopsy so the same error doesn't re-trigger continuously
+      streamBuffer.clear();
     }
   }
 
@@ -60,7 +74,7 @@ export async function startMonitoredSession(config) {
   });
 
   return new Promise((resolve) => {
-    const child = spawn(defaultShell, [], {
+    const child = spawn(defaultShell, shellArgs, {
       stdio: ['inherit', 'pipe', 'pipe'],
       env: {
         ...process.env,

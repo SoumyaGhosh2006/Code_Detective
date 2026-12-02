@@ -1,13 +1,13 @@
 import { EventEmitter } from 'node:events';
 
 const FATAL_ERROR_PATTERNS = [
-  /\b(?:TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError):\s/i,
-  /\bUnhandledPromiseRejection\b/i,
-  /\bCannot find module\b/i,
+  /\b[A-Za-z0-9_.]*(?:Error|Exception|Rejection|Fault|Panic):\s/i,
   /Traceback \(most recent call last\):/i,
+  /\b(?:Cannot find module|UnhandledPromiseRejection)\b/i,
   /\bpanic:\s/i,
   /\bfatal error:\s/i,
-  /\bSegmentation fault\b/i
+  /\bSegmentation fault\b/i,
+  /^\s*File\s+"[^"]+",\s+line\s+\d+/m
 ];
 
 export class StreamBuffer extends EventEmitter {
